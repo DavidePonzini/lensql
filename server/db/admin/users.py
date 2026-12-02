@@ -1181,12 +1181,13 @@ class User:
                 continue
             row = timeline.setdefault(
                 (day, query_goal),
-                {'date': day.isoformat(), 'query_goal': query_goal, 'query_count': 0, 'errors': {}},
+                {'date': day.isoformat(), 'query_goal': query_goal, 'query_count': 0, 'errors': {}, 'errors_by_id': {}},
             )
             if is_query_total:
                 row['query_count'] = int(count)
             else:
                 category = SqlErrors(int(error_id)).definition.category
+                row['errors_by_id'][str(error_id)] = int(count)
                 row['errors'][category] = row['errors'].get(category, 0) + int(count)
 
         return list(timeline.values())

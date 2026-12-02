@@ -29,12 +29,12 @@ const sampleStats = {
         { error_id: 72, category: 'LOG', count: 16, query_goal: 'FOCUSED' },
     ],
     timeline: [
-        { date: '2026-03-10', query_goal: 'FOCUSED', query_count: 5, errors: { SYN: 4, SEM: 4, COM: 1, LOG: 2 } },
-        { date: '2026-03-11', query_goal: 'FOCUSED', query_count: 7, errors: { SYN: 3, SEM: 2, COM: 2, LOG: 4 } },
-        { date: '2026-03-12', query_goal: 'FOCUSED', query_count: 6, errors: { SYN: 2, SEM: 5, COM: 1, LOG: 2 } },
-        { date: '2026-03-13', query_goal: 'FOCUSED', query_count: 8, errors: { SYN: 1, SEM: 2, COM: 2, LOG: 3 } },
-        { date: '2026-03-14', query_goal: 'FOCUSED', query_count: 10, errors: { SEM: 2, COM: 1, LOG: 3 } },
-        { date: '2026-03-15', query_goal: 'FOCUSED', query_count: 12, errors: { SEM: 1, COM: 1, LOG: 2 } },
+        { date: '2026-03-10', query_goal: 'FOCUSED', query_count: 5, errors: { SYN: 4, SEM: 4, COM: 1, LOG: 2 }, errors_by_id: { 35: 2, 17: 1, 14: 1, 40: 3, 51: 1, 88: 1, 72: 2 } },
+        { date: '2026-03-11', query_goal: 'FOCUSED', query_count: 7, errors: { SYN: 3, SEM: 2, COM: 2, LOG: 4 }, errors_by_id: { 35: 1, 17: 2, 40: 1, 51: 1, 88: 2, 72: 4 } },
+        { date: '2026-03-12', query_goal: 'FOCUSED', query_count: 6, errors: { SYN: 2, SEM: 5, COM: 1, LOG: 2 }, errors_by_id: { 35: 1, 14: 1, 40: 3, 51: 2, 88: 1, 72: 2 } },
+        { date: '2026-03-13', query_goal: 'FOCUSED', query_count: 8, errors: { SYN: 1, SEM: 2, COM: 2, LOG: 3 }, errors_by_id: { 35: 1, 40: 1, 51: 1, 88: 2, 72: 3 } },
+        { date: '2026-03-14', query_goal: 'FOCUSED', query_count: 10, errors: { SEM: 2, COM: 1, LOG: 3 }, errors_by_id: { 40: 1, 51: 1, 88: 1, 72: 3 } },
+        { date: '2026-03-15', query_goal: 'FOCUSED', query_count: 12, errors: { SEM: 1, COM: 1, LOG: 2 }, errors_by_id: { 40: 1, 88: 1, 72: 2 } },
     ],
 };
 

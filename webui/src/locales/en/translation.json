@@ -122,6 +122,10 @@
                     "student": "See which types of errors come up less often as you practice.",
                     "teacher": "See which types of errors your students make less often as they practice."
                 },
+                "timeline_filter": {
+                    "label": "Error",
+                    "all": "All error categories"
+                },
                 "query_goal": {
                     "label": "Show",
                     "options": {

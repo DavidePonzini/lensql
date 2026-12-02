@@ -1,6 +1,29 @@
+from datetime import date
+
 import pytest
 
 from server.db.admin.users import User, _compare_hashed_password, _hash_password
+
+
+def test_error_timeline_preserves_counts_for_errors_in_the_same_category(mocker):
+    day = date(2026, 3, 10)
+    mocker.patch('server.db.admin.users.db.execute_and_fetch', return_value=[
+        (day, 'FOCUSED', None, 1, 5),
+        (day, 'FOCUSED', 40, 0, 3),
+        (day, 'FOCUSED', 51, 0, 1),
+        (day, 'CHECK_SOLUTION', None, 1, 2),
+    ])
+
+    assert User('alice').get_error_timeline() == [
+        {
+            'date': '2026-03-10', 'query_goal': 'FOCUSED', 'query_count': 5,
+            'errors': {'SEM': 4}, 'errors_by_id': {'40': 3, '51': 1},
+        },
+        {
+            'date': '2026-03-10', 'query_goal': 'CHECK_SOLUTION', 'query_count': 2,
+            'errors': {}, 'errors_by_id': {},
+        },
+    ]
 
 
 def test_user_normalizes_username():

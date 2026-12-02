@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -21,6 +21,8 @@ function LearningStatsErrors({ data: statsData, isTeacher = false, sampleData = 
     const data = sampleData ?? statsData;
     const [selectedQueryGoal, setSelectedQueryGoal] = useState('all');
     const [selectedErrorId, setSelectedErrorId] = useState(null);
+    const [timelineErrorId, setTimelineErrorId] = useState('');
+    const timelineFilterId = useId();
     const [barChartWidth, setBarChartWidth] = useState(0);
 
     const role = isTeacher ? 'teacher' : 'student';
@@ -99,13 +101,26 @@ function LearningStatsErrors({ data: statsData, isTeacher = false, sampleData = 
     // ----------------------------------------------------------------------
     const timelineMap = new Map();
     const categories = Object.keys(CATEGORY_COLOR);
+    const timelineErrorIds = new Set(dataTimeline.flatMap(row => Object.keys(row.errors_by_id ?? {})));
+    const timelineErrors = perErrorData.filter(error => timelineErrorIds.has(String(error.id)));
+    const timelineError = timelineErrors.find(error => String(error.id) === timelineErrorId);
+    const timelineSeries = timelineError
+        ? [{ key: 'specificError', name: timelineError.name, color: CATEGORY_COLOR[timelineError.cat] }]
+        : categories.map(category => ({
+            key: category,
+            name: t(`errors.categories.${category.toLowerCase()}.name`),
+            color: CATEGORY_COLOR[category],
+        }));
 
-    for (const { date, query_count, errors } of dataTimeline) {
+    for (const { date, query_count, errors, errors_by_id } of dataTimeline) {
         if (!timelineMap.has(date)) {
-            timelineMap.set(date, { date, queryCount: 0, SYN: 0, SEM: 0, LOG: 0, COM: 0 });
+            timelineMap.set(date, { date, queryCount: 0, specificError: 0, SYN: 0, SEM: 0, LOG: 0, COM: 0 });
         }
         const day = timelineMap.get(date);
         day.queryCount += query_count;
+        if (timelineError) {
+            day.specificError += errors_by_id?.[timelineError.id] ?? 0;
+        }
         for (const category of categories) {
             day[category] += errors[category] ?? 0;
         }
@@ -120,7 +135,12 @@ function LearningStatsErrors({ data: statsData, isTeacher = false, sampleData = 
                 timeZone: 'UTC',
             }),
             ...Object.fromEntries(categories.map(category => [category, errors[category] / queryCount])),
+            specificError: errors.specificError / queryCount,
         }));
+    const timelineMax = timelineData.reduce(
+        (max, day) => Math.max(max, ...categories.map(category => day[category])),
+        0
+    );
 
     // ----------------------------------------------------------------------
     // TOOLTIP FUNCTIONS
@@ -157,7 +177,10 @@ function LearningStatsErrors({ data: statsData, isTeacher = false, sampleData = 
                             id="error-query-goal-filter"
                             className="form-select w-auto"
                             value={selectedQueryGoal}
-                            onChange={(event) => setSelectedQueryGoal(event.target.value)}
+                            onChange={(event) => {
+                                setSelectedQueryGoal(event.target.value);
+                                setTimelineErrorId('');
+                            }}
                         >
                             <option value="all">{t('components.learningStats.errors.query_goal.options.all')}</option>
                             <option value="focused">{t('components.learningStats.errors.query_goal.options.focused')}</option>
@@ -212,19 +235,34 @@ function LearningStatsErrors({ data: statsData, isTeacher = false, sampleData = 
                                             </Card.Subtitle>
                                         </Card.Header>
                                         <Card.Body>
+                                            {timelineErrors.length > 0 && (
+                                                <div className="learning-stats-filter mw-100 mb-3">
+                                                    <label htmlFor={timelineFilterId}>
+                                                        {t('components.learningStats.errors.timeline_filter.label')}
+                                                    </label>
+                                                    <select
+                                                        id={timelineFilterId}
+                                                        className="form-select"
+                                                        value={timelineError ? timelineErrorId : ''}
+                                                        onChange={event => setTimelineErrorId(event.target.value)}
+                                                    >
+                                                        <option value="">{t('components.learningStats.errors.timeline_filter.all')}</option>
+                                                        {timelineErrors.map(error => (
+                                                            <option key={error.id} value={error.id}>{error.name}</option>
+                                                        ))}
+                                                    </select>
+                                                </div>
+                                            )}
                                             <ResponsiveContainer width="100%" height={300}>
                                                 <LineChart data={timelineData} margin={{ top: 20, right: 20, left: 0, bottom: 20 }}>
                                                     <CartesianGrid strokeDasharray="3 3" />
 
                                                     <XAxis dataKey="dateFormatted" />
-                                                    <YAxis domain={[0, dataMax => dataMax || 1]} tickFormatter={v => v.toLocaleString(locale)} />
+                                                    <YAxis domain={[0, timelineMax || 1]} tickFormatter={v => v.toLocaleString(locale)} />
 
                                                     <Tooltip
                                                         itemStyle={{ color: 'var(--bs-body-color)' }}
-                                                        formatter={(value, name) => {
-                                                            const label = t(`errors.categories.${name.toLowerCase()}.name`);
-                                                            return [value.toLocaleString(locale, { maximumFractionDigits: 3 }), label];
-                                                        }}
+                                                        formatter={value => value.toLocaleString(locale, { maximumFractionDigits: 3 })}
                                                         itemSorter={(entry) => {
                                                             const ORDER = { COM: 1, LOG: 2, SEM: 3, SYN: 4 };
                                                             return ORDER[entry.dataKey];
@@ -232,38 +270,19 @@ function LearningStatsErrors({ data: statsData, isTeacher = false, sampleData = 
                                                         wrapperStyle={{ zIndex: 1000 }}
                                                     />
 
-                                                    <Legend formatter={(v) => (
-                                                        <span className="text-body">{t(`errors.categories.${v.toLowerCase()}.name`)}</span>
-                                                    )} />
+                                                    <Legend formatter={name => <span className="text-body">{name}</span>} />
 
-                                                    <Line
-                                                        type="linear"
-                                                        dataKey="SYN"
-                                                        dot={{ r: 2 }}
-                                                        stroke={CATEGORY_COLOR.SYN}
-                                                        strokeWidth={2}
-                                                    />
-                                                    <Line
-                                                        type="linear"
-                                                        dataKey="SEM"
-                                                        dot={{ r: 2 }}
-                                                        stroke={CATEGORY_COLOR.SEM}
-                                                        strokeWidth={2}
-                                                    />
-                                                    <Line
-                                                        type="linear"
-                                                        dataKey="LOG"
-                                                        dot={{ r: 2 }}
-                                                        stroke={CATEGORY_COLOR.LOG}
-                                                        strokeWidth={2}
-                                                    />
-                                                    <Line
-                                                        type="linear"
-                                                        dataKey="COM"
-                                                        dot={{ r: 2 }}
-                                                        stroke={CATEGORY_COLOR.COM}
-                                                        strokeWidth={2}
-                                                    />
+                                                    {timelineSeries.map(({ key, name, color }) => (
+                                                        <Line
+                                                            key={key}
+                                                            type="linear"
+                                                            dataKey={key}
+                                                            name={name}
+                                                            dot={{ r: 2 }}
+                                                            stroke={color}
+                                                            strokeWidth={2}
+                                                        />
+                                                    ))}
                                                 </LineChart>
                                             </ResponsiveContainer>
                                         </Card.Body>

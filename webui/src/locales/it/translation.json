@@ -122,6 +122,10 @@
                     "student": "Scopri quali tipi di errori diventano meno frequenti man mano che ti eserciti.",
                     "teacher": "Scopri quali tipi di errori diventano meno frequenti man mano che i tuoi studenti si esercitano."
                 },
+                "timeline_filter": {
+                    "label": "Errore",
+                    "all": "Tutte le categorie di errore"
+                },
                 "query_goal": {
                     "label": "Mostra",
                     "options": {
