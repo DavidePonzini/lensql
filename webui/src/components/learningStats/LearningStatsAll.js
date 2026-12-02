@@ -11,7 +11,7 @@ import './LearningStats.css';
 
 const endpoints = { execution: 'queries', errors: 'errors', assistance: 'messages' };
 
-function LearningStatsAll({ activityId = null, exerciseId = null, isTeacher = false, requestedTab, onTabChange }) {
+function LearningStatsAll({ activityId = null, exerciseId = null, isTeacher = false, username, requestedTab, onTabChange }) {
     const { t } = useTranslation();
     const { apiRequest } = useAuth();
     const tabsId = useId();
@@ -28,15 +28,16 @@ function LearningStatsAll({ activityId = null, exerciseId = null, isTeacher = fa
     const loadTab = useCallback(async id => {
         if (started.current.has(id)) return;
         started.current.add(id);
-        const params = new URLSearchParams({
+        const path = username ? '/api/users/admin/stats' : '/api/users/stats';
+        const params = new URLSearchParams(username ? { username } : {
             activity_id: activityId || '',
             exercise_id: exerciseId || '',
             is_teacher: isTeacher ? '1' : '0',
         });
         let result;
         try {
-            const response = await apiRequest(`/api/users/stats/${endpoints[id]}?${params}`, 'GET');
-            result = { data: response.data };
+            const response = await apiRequest(`${path}/${endpoints[id]}?${params}`, 'GET');
+            result = response.success ? { data: response.data } : { failed: true, message: response.message };
         } catch {
             result = { failed: true };
         }
@@ -46,7 +47,7 @@ function LearningStatsAll({ activityId = null, exerciseId = null, isTeacher = fa
             active: current.requested === id ? id : current.active,
             results: { ...current.results, [id]: result },
         }));
-    }, [activityId, apiRequest, exerciseId, isTeacher]);
+    }, [activityId, apiRequest, exerciseId, isTeacher, username]);
 
     const selectTab = useCallback(id => {
         if (!Object.hasOwn(endpoints, id)) return;
@@ -99,7 +100,7 @@ function LearningStatsAll({ activityId = null, exerciseId = null, isTeacher = fa
                                     {!result ? (
                                         <div className="learning-stats-loading" aria-busy="true" />
                                     ) : result.failed ? (
-                                        <p role="alert">{t(`${key}.loadError`)}</p>
+                                        <p role="alert">{result.message || t(`${key}.loadError`)}</p>
                                     ) : <Stats data={result.data} isTeacher={isTeacher} />}
                                 </div>
                             </Tab>

@@ -190,3 +190,30 @@ def set_generation_credits():
         return responses.response(False, message=_('User does not exist.'))
     user.set_ai_generation_credits(credits)
     return responses.response(True, ai_generation_credits=credits)
+
+@bp.route('/admin/stats/<any(queries,errors,messages):section>', methods=['GET'])
+@jwt_required()
+def get_admin_learning_stats(section):
+    admin = db.admin.User(get_jwt_identity())
+    if not admin.is_admin:
+        return responses.response(False, message=_('You do not have permission to perform this action.'))
+
+    username = request.args.get('username', '').strip()
+    if not username:
+        return responses.response(False, message=_('User does not exist.'))
+
+    user = db.admin.User(username)
+    if not user.exists():
+        return responses.response(False, message=_('User does not exist.'))
+
+    get_stats = {
+        'queries': user.get_query_stats,
+        'errors': user.get_error_stats,
+        'messages': user.get_message_stats,
+    }
+    result = get_stats[section]()
+    if result is None:
+        return responses.response(False)
+    response = responses.response(True, data=result)
+    response.cache_control.no_store = True
+    return response

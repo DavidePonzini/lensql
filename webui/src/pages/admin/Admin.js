@@ -6,6 +6,7 @@ import useUserInfo from '../../hooks/useUserInfo';
 import RenameActivityId from './RenameActivityId';
 import ChangeUserPassword from './ChangeUserPassword';
 import GenerationCredits from './GenerationCredits';
+import UserLearningStats from './UserLearningStats';
 
 function Admin() {
     const { t } = useTranslation();
@@ -162,6 +163,7 @@ function Admin() {
                 <Tab eventKey="users" title={t('pages.admin.tabs.users')}>
                     <ChangeUserPassword />
                     <GenerationCredits />
+                    <UserLearningStats />
                 </Tab>
             </Tabs>
         </div>

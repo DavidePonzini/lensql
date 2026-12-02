@@ -251,6 +251,11 @@
                 "error_user": "Utente non trovato.",
                 "error_general": "Si è verificato un errore durante l'aggiunta dell'utente."
             },
+            "learning_stats": {
+                "title": "Statistiche di apprendimento",
+                "submit": "Mostra statistiche",
+                "user_title": "Statistiche di apprendimento di {{username}}"
+            },
             "generation_credits": {
                 "title": "Crediti di generazione IA",
                 "save": "Salva crediti",

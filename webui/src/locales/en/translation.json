@@ -251,6 +251,11 @@
                 "error_user": "User does not exist.",
                 "error_general": "An error occurred while adding the user."
             },
+            "learning_stats": {
+                "title": "Learning statistics",
+                "submit": "View statistics",
+                "user_title": "Learning statistics for {{username}}"
+            },
             "generation_credits": {
                 "title": "AI generation credits",
                 "save": "Save credits",
