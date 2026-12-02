@@ -19,7 +19,7 @@ prod: stop_app locales_compile test
 	export PORT=$(PORT) && docker compose --profile prod up -d --build
 	@tput cnorm
 
-dev: stop_app locales_compile test
+dev: stop_prod locales_compile test
 	export PORT=$(PORT) && docker compose --profile dev up --build --watch
 	@tput cnorm
 
@@ -27,10 +27,14 @@ logs:
 	docker compose --profile dev --profile prod --profile maintenance logs -f
 	@tput cnorm
 
-stop: stop_app stop_user_dbs
+stop: stop_prod stop_dev stop_user_dbs
 
-stop_app:
-	docker compose --profile dev --profile prod --profile maintenance down
+stop_prod:
+	docker compose --profile prod --profile maintenance down
+	@tput cnorm
+
+stop_dev:
+	docker compose --profile dev --profile maintenance down
 	@tput cnorm
 
 stop_user_dbs:
