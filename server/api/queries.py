@@ -11,6 +11,7 @@ from server import db, gamification
 from server.sql.code import SQLCode
 from server.sql.result import QueryResultMessage, QueryResult
 from .util import responses
+from .util.client_ip import get_client_ip
 from server.db.users.solution import NAME as SOLUTION_NAME
 
 
@@ -82,7 +83,8 @@ def run_query():
     # -------------------------- From here on, the batch is logged -------------------
     batch = db.admin.QueryBatch.log(
         user=user,
-        exercise=excercise
+        exercise=excercise,
+        ip_address=get_client_ip(),
     )
 
     # Gamification: daily usage
@@ -175,7 +177,8 @@ def log_builtin_query(user: db.admin.User, exercise: db.admin.Exercise, result: 
 
     batch = db.admin.QueryBatch.log(
         user=user,
-        exercise=exercise
+        exercise=exercise,
+        ip_address=get_client_ip(),
     )
 
     query = db.admin.Query.log(
@@ -323,7 +326,8 @@ def check_solution():
 
     batch = db.admin.QueryBatch.log(
         user=user,
-        exercise=exercise
+        exercise=exercise,
+        ip_address=get_client_ip(),
     )
 
     query = db.admin.Query.log(

@@ -277,7 +277,7 @@
         },
         "privacy": {
             "title": "Privacy notice for the processing of personal data in the LensQL research project",
-            "updated": "Last updated: September 2026",
+            "updated": "Last updated: December 2026",
             "intro": "Pursuant to Article 13 of Regulation (EU) 2016/679 (GDPR), the University of Genoa provides the following information on personal-data processing through LensQL.",
             "controller_title": "Data controller and Data Protection Officer",
             "controller_body": "The data controller is the University of Genoa, represented by its Rector pro tempore, Rettorato, Via Balbi 5, 16126 Genoa; tel. +39 010 209 9221 / 51929; email rettore@unige.it; certified email protocollo@pec.unige.it. The Data Protection Officer (DPO) can be reached at tel. +39 338 5021237, email dpo@unige.it, certified email protocollo@pec.liguriadigitale.it.",
@@ -288,7 +288,7 @@
             "purposes_title": "Purposes of processing",
             "purposes_body": "Data are processed to conduct research on SQL education, provide and improve the platform's learning features, analyse interaction with exercises and queries, and produce scientific results in aggregated or anonymised form.",
             "data_title": "Categories of data processed",
-            "data_body": "We process usernames, institution, declared role (teacher/student), protected credentials, registration and usage data, navigation events, SQL queries, results, submitted messages and feedback, exercise and activity data, as well as technical logs and authentication cookies. Do not enter personal data or special categories of personal data in queries or messages.",
+            "data_body": "We process usernames, institution, declared role (teacher/student), protected credentials, registration and usage data, navigation events, SQL queries and the IP addresses recorded with them, results, submitted messages and feedback, exercise and activity data, as well as technical logs and authentication cookies. Do not enter personal data or special categories of personal data in queries or messages.",
             "provision_title": "Provision of data",
             "provision_body": "Providing data is optional and does not arise from a legal obligation. However, the data required for registration and use of the platform are necessary to take part in the study and use LensQL; without them, an account cannot be created or used.",
             "processing_title": "Processing methods and automated decision-making",
@@ -621,7 +621,7 @@
             "disclaimer_and": "and acknowledge that I have read the",
             "termsLink": "Terms of Use",
             "privacyLink": "Privacy Notice",
-            "disclaimer": "Acknowledging the Privacy Notice is required to create an account and use LensQL. Account data, queries, feedback, and usage activity are processed to provide the service and conduct the research described in the Privacy Notice.",
+            "disclaimer": "Acknowledging the Privacy Notice is required to create an account and use LensQL. Account data, queries and their associated IP addresses, feedback, and usage activity are processed to provide the service and conduct the research described in the Privacy Notice.",
             "disclaimer_required": "You must accept the Terms of Use and acknowledge the Privacy Notice to continue.",
             "errorServer": "Could not connect to the server.",
             "errorGeneric": "Registration failed"

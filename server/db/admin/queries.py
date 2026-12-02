@@ -62,12 +62,13 @@ class QueryBatch:
         return self._user
 
     @staticmethod
-    def log(user: User, exercise: Exercise) -> 'QueryBatch':
+    def log(user: User, exercise: Exercise, *, ip_address: str | None = None) -> 'QueryBatch':
         '''Log a new query batch for a user and exercise ID.'''
 
         result = db.insert(SCHEMA, 'query_batches', {
             'username': user.username,
             'exercise_id': exercise.exercise_id,
+            'ip_address': ip_address,
         }, ['id'])
 
         assert result is not None and len(result) == 1 and len(result[0]) == 1, 'Failed to log query batch.'

@@ -277,7 +277,7 @@
         },
         "privacy": {
             "title": "Informativa per il trattamento di dati personali nell'ambito del progetto di ricerca LensQL",
-            "updated": "Ultimo aggiornamento: settembre 2026",
+            "updated": "Ultimo aggiornamento: dicembre 2026",
             "intro": "Gentile Interessato/a, conformemente alla normativa vigente, l'Università degli Studi di Genova, nel rispetto della tutela della Sua riservatezza e dei Suoi diritti, impronta il trattamento dei dati personali che La riguardano ai principi di cui all'art. 5 del GDPR, tra i quali liceità, correttezza e trasparenza, adeguatezza, pertinenza e limitazione, esattezza e aggiornamento, non eccedenza e responsabilizzazione. Ai sensi dell'art. 13 GDPR, Le forniamo le seguenti informazioni.",
             "controller_title": "Titolare del trattamento e Responsabile della protezione dei dati",
             "controller_body": "Il Titolare del trattamento è l'Università degli Studi di Genova, nella persona del Rettore pro tempore, Rettorato, Via Balbi 5, 16126 Genova; tel. (+39) 010 209 9221 / 51929; e-mail rettore@unige.it; PEC protocollo@pec.unige.it. Il Responsabile della protezione dei dati (DPO) è contattabile al tel. (+39) 338 5021237, e-mail dpo@unige.it, PEC protocollo@pec.liguriadigitale.it.",
@@ -288,7 +288,7 @@
             "purposes_title": "Finalità del trattamento",
             "purposes_body": "I dati da Lei forniti verranno trattati per finalità di ricerca scientifica, nell'ambito del progetto di ricerca dal titolo “LensQL”. La ricerca è finalizzata allo studio e al miglioramento dell'apprendimento di SQL attraverso la piattaforma LensQL. I dati saranno raccolti durante la registrazione e l'utilizzo della piattaforma.",
             "data_title": "Categorie di dati trattati",
-            "data_body": "I dati oggetto del trattamento nell'ambito del presente studio appartengono alle seguenti categorie: dati personali, quali username, istituzione di appartenenza, ruolo dichiarato, dati di registrazione e di utilizzo, eventi di navigazione, query SQL, risultati, messaggi e feedback inseriti, dati relativi a esercizi e attività, log tecnici e cookie di autenticazione. Non è richiesto il conferimento di categorie particolari di dati personali di cui all'art. 9, paragrafo 1, del GDPR.",
+            "data_body": "I dati oggetto del trattamento nell'ambito del presente studio appartengono alle seguenti categorie: dati personali, quali username, istituzione di appartenenza, ruolo dichiarato, dati di registrazione e di utilizzo, eventi di navigazione, query SQL e indirizzi IP registrati insieme alle query, risultati, messaggi e feedback inseriti, dati relativi a esercizi e attività, log tecnici e cookie di autenticazione. Non è richiesto il conferimento di categorie particolari di dati personali di cui all'art. 9, paragrafo 1, del GDPR.",
             "provision_title": "Conferimento dei dati",
             "provision_body": "Il conferimento dei dati è facoltativo, cioè non discende da un obbligo normativo. Il conferimento dei dati per le finalità sopra indicate è tuttavia indispensabile allo svolgimento dello studio. Il rifiuto di conferirli non consentirà all'Interessato di partecipare allo studio in parola e di utilizzare LensQL.",
             "processing_title": "Modalità di trattamento e processi automatizzati",
@@ -623,7 +623,7 @@
             "disclaimer_and": "e dichiaro di aver preso visione dell'informativa",
             "termsLink": "Termini di utilizzo",
             "privacyLink": "Informativa privacy",
-            "disclaimer": "La presa visione dell'Informativa privacy è necessaria per creare un account e usare LensQL. I dati dell'account, le query, i feedback e le attività di utilizzo sono trattati per erogare il servizio e svolgere la ricerca descritta nell'Informativa privacy.",
+            "disclaimer": "La presa visione dell'Informativa privacy è necessaria per creare un account e usare LensQL. I dati dell'account, le query e gli indirizzi IP associati, i feedback e le attività di utilizzo sono trattati per erogare il servizio e svolgere la ricerca descritta nell'Informativa privacy.",
             "disclaimer_required": "Devi accettare i Termini di utilizzo e dichiarare di aver preso visione dell'Informativa privacy per continuare."
         },
         "exercises": {

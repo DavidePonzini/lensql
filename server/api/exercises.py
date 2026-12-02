@@ -8,6 +8,7 @@ from flask_jwt_extended import jwt_required, get_jwt_identity
 from flask_babel import _
 
 from .util import responses
+from .util.client_ip import get_client_ip
 from server import db
 
 bp = Blueprint('exercise', __name__)
@@ -192,7 +193,7 @@ def init_activity():
     activity_str = activity.activity_str
 
     # Log the initialization of the activity for the exercise
-    batch = db.admin.QueryBatch.log(user, exercise)
+    batch = db.admin.QueryBatch.log(user, exercise, ip_address=get_client_ip())
     db.admin.Query.log(
         query_batch=batch,
         sql_string='INIT ACTIVITY',

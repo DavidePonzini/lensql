@@ -1,5 +1,7 @@
 from types import SimpleNamespace
 
+import pytest
+
 from server.gamification.reward import Reward
 from server.sql.code import SQLCode
 from server.sql.result import QueryResultMessage
@@ -48,7 +50,14 @@ def test_check_solution_returns_not_enough_coins_message(authenticated_client, m
     get_database.assert_not_called()
 
 
-def test_check_solution_returns_rewards_and_logs_context(authenticated_client, mocker):
+@pytest.mark.parametrize(('headers', 'expected_ip'), [
+    ({'X-Real-IP': '192.0.2.1'}, '192.0.2.1'),
+    ({'X-Real-IP': '2001:db8::1'}, '2001:db8::1'),
+    ({'X-Real-IP': '192.0.2.1/24'}, None),
+    ({'X-Real-IP': 'fe80::1%eth0'}, None),
+    ({'X-Forwarded-For': '192.0.2.1'}, None),
+])
+def test_check_solution_returns_rewards_and_logs_context(authenticated_client, mocker, headers, expected_ip):
     fake_user = SimpleNamespace(
         username='alice',
         get_coins=lambda: 10,
@@ -91,7 +100,7 @@ def test_check_solution_returns_rewards_and_logs_context(authenticated_client, m
     mocker.patch('server.api.queries.db.admin.Exercise', return_value=fake_exercise)
     mocker.patch('server.api.queries.db.admin.Activity', return_value=fake_activity)
     mocker.patch('server.api.queries.db.users.get_database', return_value=fake_database)
-    mocker.patch('server.api.queries.db.admin.QueryBatch.log', return_value=fake_batch)
+    log_batch = mocker.patch('server.api.queries.db.admin.QueryBatch.log', return_value=fake_batch)
     mocker.patch('server.api.queries.db.admin.Query.log', return_value=fake_query)
     mocker.patch('server.api.queries.build_catalog', return_value='catalog')
     mocker.patch('server.api.queries.get_errors', return_value=['error'])
@@ -99,10 +108,11 @@ def test_check_solution_returns_rewards_and_logs_context(authenticated_client, m
     response = authenticated_client.post('/queries/check-solution', json={
         'query': 'SELECT 1',
         'exercise_id': 7,
-    })
+    }, headers=headers)
 
     payload = response.get_json()
 
+    log_batch.assert_called_once_with(user=fake_user, exercise=fake_exercise, ip_address=expected_ip)
     assert response.status_code == 200
     assert payload[0]['success'] is True
     assert payload[0]['builtin'] is True
