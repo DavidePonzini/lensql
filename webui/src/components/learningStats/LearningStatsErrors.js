@@ -205,7 +205,7 @@ function LearningStatsErrors({ data: statsData, isTeacher = false, sampleData = 
                                             </Card.Subtitle>
                                         </Card.Header>
                                         <Card.Body>
-                                            <ResponsiveContainer width="100%" height={250}>
+                                            <ResponsiveContainer width="100%" height={400}>
                                                 <PieChart>
                                                     <Tooltip content={pieTooltip} wrapperStyle={{ zIndex: 1000 }}/>
                                                     <Pie
@@ -234,25 +234,7 @@ function LearningStatsErrors({ data: statsData, isTeacher = false, sampleData = 
                                                 {t(`components.learningStats.errors.timeline_subtitle.${role}`)}
                                             </Card.Subtitle>
                                         </Card.Header>
-                                        <Card.Body>
-                                            {timelineErrors.length > 0 && (
-                                                <div className="learning-stats-filter mw-100 mb-3">
-                                                    <label htmlFor={timelineFilterId}>
-                                                        {t('components.learningStats.errors.timeline_filter.label')}
-                                                    </label>
-                                                    <select
-                                                        id={timelineFilterId}
-                                                        className="form-select"
-                                                        value={timelineError ? timelineErrorId : ''}
-                                                        onChange={event => setTimelineErrorId(event.target.value)}
-                                                    >
-                                                        <option value="">{t('components.learningStats.errors.timeline_filter.all')}</option>
-                                                        {timelineErrors.map(error => (
-                                                            <option key={error.id} value={error.id}>{error.name}</option>
-                                                        ))}
-                                                    </select>
-                                                </div>
-                                            )}
+                                        <Card.Body className="d-flex flex-column align-items-center">
                                             <ResponsiveContainer width="100%" height={300}>
                                                 <LineChart data={timelineData} margin={{ top: 20, right: 20, left: 0, bottom: 20 }}>
                                                     <CartesianGrid strokeDasharray="3 3" />
@@ -285,6 +267,24 @@ function LearningStatsErrors({ data: statsData, isTeacher = false, sampleData = 
                                                     ))}
                                                 </LineChart>
                                             </ResponsiveContainer>
+                                            {timelineErrors.length > 0 && (
+                                                <div className="learning-stats-filter mw-100 mt-3">
+                                                    <label htmlFor={timelineFilterId}>
+                                                        {t('components.learningStats.errors.timeline_filter.label')}
+                                                    </label>
+                                                    <select
+                                                        id={timelineFilterId}
+                                                        className="form-select"
+                                                        value={timelineError ? timelineErrorId : ''}
+                                                        onChange={event => setTimelineErrorId(event.target.value)}
+                                                    >
+                                                        <option value="">{t('components.learningStats.errors.timeline_filter.all')}</option>
+                                                        {timelineErrors.map(error => (
+                                                            <option key={error.id} value={error.id}>{error.name}</option>
+                                                        ))}
+                                                    </select>
+                                                </div>
+                                            )}
                                         </Card.Body>
                                     </Card>
                                 </Col>}
