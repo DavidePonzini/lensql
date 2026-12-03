@@ -1,20 +1,15 @@
-import argparse
-from concurrent.futures import ProcessPoolExecutor, as_completed
+from concurrent.futures import as_completed
 from dataclasses import dataclass
-import multiprocessing
-import os
-import sys
 
-from dav_tools import database, messages, argument_parser
+from dav_tools import database, messages
 from sqlchecker import build_catalog, get_errors, detectors, DetectedError
 from sqlscope import Catalog, Dialect
+from tqdm import tqdm
 
 from server.db.admin import Query, Activity
 from server.db.admin.connection import db, SCHEMA
 from server.db.users import get_database
-
-from tqdm import tqdm
-NCOLS = 80
+from server.scripts.recategorization import count_queries, parse_args, query_batches, worker_pool
 
 
 SerializedError = tuple[int, list[str], str]
@@ -63,45 +58,6 @@ def detect_errors(query: Query) -> list[DetectedError]:
                     dialect=activity.dbms
                 )
 
-def delete_existing_errors(query: Query) -> None:
-    delete_query = database.sql.SQL(
-        '''
-            DELETE FROM {schema}.has_error
-            WHERE query_id = {query_id}
-        '''
-    ).format(
-        schema=database.sql.Identifier(SCHEMA),
-        query_id=database.sql.Placeholder('query_id')
-    )
-
-    db.execute(delete_query, {
-        'query_id': query.query_id
-    })
-
-def log_errors(query_id: int, errors: list[SerializedError]) -> None:
-    for error_id, details, message in errors:
-        db.insert(SCHEMA, 'has_error', {
-            'query_id': query_id,
-            'error_id': error_id,
-            'details': details,
-            'message': message
-        })
-
-def list_queries() -> list[Query]:
-    query = database.sql.SQL(
-        '''
-            SELECT id
-            FROM {schema}.queries
-            WHERE query_type = 'SELECT'
-        '''
-    ).format(
-        schema=database.sql.Identifier(SCHEMA)
-    )
-
-    result = db.execute_and_fetch(query)
-
-    return [Query(row[0]) for row in result]
-
 def process_query(query_id: int) -> tuple[int, int, list[SerializedError], str | None]:
     query = Query(query_id)
 
@@ -116,104 +72,67 @@ def process_query(query_id: int) -> tuple[int, int, list[SerializedError], str |
         for error in errors
     ], None
 
-def recategorize_errors(query_ids: list[int], jobs: int, start: int | None, end: int | None) -> tuple[int, int]:
+def recategorize_errors(workers: int, start: int, end: int | None) -> tuple[int, int]:
+    schema = database.sql.Identifier(SCHEMA)
+    selection = database.sql.SQL("""
+        SELECT id
+        FROM {schema}.queries
+        WHERE query_type = 'SELECT' AND id > %(after)s AND id <= COALESCE(%(end)s, id)
+    """).format(schema=schema)
+    lock = database.sql.SQL("""
+        SELECT id FROM {schema}.queries WHERE id = %(query_id)s FOR UPDATE
+    """).format(schema=schema)
+    delete = database.sql.SQL("""
+        DELETE FROM {schema}.has_error WHERE query_id = %(query_id)s
+    """).format(schema=schema)
+    insert = database.sql.SQL("""
+        INSERT INTO {schema}.has_error (query_id, error_id, details, message)
+        VALUES (%(query_id)s, %(error_id)s, %(details)s, %(message)s)
+    """).format(schema=schema)
+
     old_count = 0
     new_count = 0
+    with db.connect() as connection, worker_pool(workers) as executor:
+        total = count_queries(connection, selection, start, end)
+        with tqdm(total=total, desc='queries', unit='row', dynamic_ncols=True) as progress:
+            progress.set_postfix(remaining=total, errors='+0')
+            for batch in query_batches(connection, selection, start, end):
+                query_ids = [row[0] for row in batch]
+                if executor:
+                    futures = [executor.submit(process_query, query_id) for query_id in query_ids]
+                    results = (future.result() for future in as_completed(futures))
+                else:
+                    results = map(process_query, query_ids)
 
-    if start:
-        if start > max(query_ids):
-            messages.error(f'Start query ID {start} is greater than the maximum query ID {max(query_ids)}.')
-            return old_count, new_count
-        if start not in query_ids:
-            old_start = start
-            start = min((q for q in query_ids if q >= start), default=None)
-            messages.warning(f'Start query ID {old_start} is not in the list of query IDs. Starting at ID {start}.')
+                for query_id, query_old_count, errors, error in results:
+                    if error is not None:
+                        messages.error(f'Error processing query {query_id}: {error}')
+                    else:
+                        params = {'query_id': query_id}
+                        connection.execute(lock, params, commit=False)
+                        if connection.fetch_one() is not None:
+                            connection.execute(delete, params, commit=False)
+                            for error_id, details, message in errors:
+                                connection.execute(insert, {
+                                    **params,
+                                    'error_id': error_id,
+                                    'details': details,
+                                    'message': message,
+                                }, commit=False)
+                            old_count += query_old_count
+                            new_count += len(errors)
+                        connection.commit()
 
-    if end:
-        if end < min(query_ids):
-            messages.error(f'End query ID {end} is less than the minimum query ID {min(query_ids)}.')
-            return old_count, new_count
-        if end not in query_ids:
-            old_end = end
-            end = max((q for q in query_ids if q <= end), default=None)
-            messages.warning(f'End query ID {old_end} is not in the list of query IDs. Ending at ID {end}.')
-
-    query_ids = [q for q in query_ids if (start is None or q >= start) and (end is None or q <= end)]
-
-    if jobs <= 1:
-        results = (process_query(query_id) for query_id in query_ids)
-        iterator = tqdm(results, total=len(query_ids), dynamic_ncols=True)
-
-        for query_id, query_old_count, errors, error in iterator:
-            if error is not None:
-                print(file=sys.stderr)
-                messages.error(f'Error processing query {query_id}: {error}')
-                continue
-
-            old_count += query_old_count
-            new_count += len(errors)
-
-            query = Query(query_id)
-            delete_existing_errors(query)
-            log_errors(query_id, errors)
-            iterator.set_postfix_str(f'errors: {(new_count - old_count):+d}')
-
-        return old_count, new_count
-
-    context = multiprocessing.get_context('spawn')
-    with ProcessPoolExecutor(max_workers=jobs, mp_context=context) as executor:
-        futures = [
-            executor.submit(process_query, query_id)
-            for query_id in query_ids
-        ]
-
-
-        with tqdm(as_completed(futures), total=len(futures), dynamic_ncols=True) as progress:
-            for future in progress:
-                query_id, query_old_count, errors, error = future.result()
-                if error is not None:
-                    print(file=sys.stderr)
-                    messages.error(f'Error processing query {query_id}: {error}')
-                    continue
-
-                old_count += query_old_count
-                new_count += len(errors)
-
-                query = Query(query_id)
-                delete_existing_errors(query)
-                log_errors(query_id, errors)
-                progress.set_postfix_str(f'errors: {(new_count - old_count):+d}')
-
+                    progress.set_postfix(
+                        remaining=max(total - progress.n - 1, 0),
+                        errors=f'{new_count - old_count:+d}',
+                        refresh=False,
+                    )
+                    progress.update(1)
     return old_count, new_count
 
 
-if __name__ == '__main__':    
-    argument_parser.add_argument(
-        '-j', '--jobs',
-        type=int,
-        default=os.cpu_count() or 1,
-        help='number of worker processes to use'
-    )
-    argument_parser.add_argument(
-        '-s', '--start',
-        type=int,
-        help='query ID to start from (inclusive)'
-    )
-    argument_parser.add_argument(
-        '-e', '--end',
-        type=int,
-        help='query ID to end at (inclusive)'
-    )
-
-    argument_parser.parse_args()
-
-    query_ids = [query.query_id for query in list_queries()]
-    old_count, new_count = recategorize_errors(
-        query_ids=query_ids,
-        jobs=argument_parser.args.jobs,
-        start=argument_parser.args.start,
-        end=argument_parser.args.end
-    )
-
+if __name__ == '__main__':
+    args = parse_args('Recalculate stored query errors.', '-j', '--jobs')
+    old_count, new_count = recategorize_errors(args.workers, args.start, args.end)
     messages.info(f'Detected {old_count} -> {new_count} errors total.')
-    

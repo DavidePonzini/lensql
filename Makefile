@@ -62,10 +62,10 @@ setup:
 	docker exec $(COMPOSE_PROJECT_NAME)_server python /app/server/setup/setup.py
 
 recategorize_errors:
-	docker exec $(COMPOSE_PROJECT_NAME)_server python /app/server/scripts/recategorize_errors.py
+	docker exec $(COMPOSE_PROJECT_NAME)_server python /app/server/scripts/recategorize_errors.py $(RECATEGORIZE_ARGS)
 
 recategorize_goals:
-	docker exec $(COMPOSE_PROJECT_NAME)_server python /app/server/scripts/recategorize_goals.py
+	docker exec $(COMPOSE_PROJECT_NAME)_server python /app/server/scripts/recategorize_goals.py $(RECATEGORIZE_ARGS)
 
 .PHONY: recategorize_complexity
 recategorize_complexity:
