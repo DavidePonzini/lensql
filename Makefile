@@ -67,6 +67,10 @@ recategorize_errors:
 recategorize_goals:
 	docker exec $(COMPOSE_PROJECT_NAME)_server python /app/server/scripts/recategorize_goals.py
 
+.PHONY: recategorize_complexity
+recategorize_complexity:
+	docker exec $(COMPOSE_PROJECT_NAME)_server python /app/server/scripts/recategorize_complexity.py $(RECATEGORIZE_ARGS)
+
 
 bash:
 	docker exec -it $(COMPOSE_PROJECT_NAME)_server bash

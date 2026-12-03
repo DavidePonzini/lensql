@@ -80,6 +80,12 @@ The agent must:
 5. Prefer Makefile targets when available.
 6. Never use the system Python environment or global package installation.
 
+## Local PostgreSQL
+
+The machine has a PostgreSQL installation listening on `localhost:5432`.
+Connect as `postgres` with the password `password`. Use a new, dedicated
+schema for integration checks.
+
 ## Error category colors
 
 Use the shared palette in `webui/src/errorCategoryColors.js` for Taxonomy and Error Stats charts.

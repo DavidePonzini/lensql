@@ -2,6 +2,8 @@ from dav_tools import database
 from sqlchecker import DetectedError, SqlErrors
 from sqlscope.catalog import CatalogColumnInfo, CatalogUniqueConstraintInfo, CatalogFunctionInfo
 
+from server.sql.complexity import complexity_values, select_complexity
+
 from .connection import db, SCHEMA
 from .users import User
 from .exercises import Exercise
@@ -228,6 +230,13 @@ class Query:
             query_goal: str) -> 'Query':
         '''Log a new query with its result and success status.'''
 
+        complexity = None
+        if query_type == 'SELECT':
+            from .activities import Activity
+
+            dialect = Activity(query_batch.exercise.activity_id).dbms
+            complexity = select_complexity(sql_string, dialect)
+
         res = db.insert(SCHEMA, 'queries', {
             'batch_id': query_batch.batch_id,
             'query': sql_string,
@@ -236,6 +245,7 @@ class Query:
             'result': result,
             'query_type': query_type,
             'query_goal': query_goal,
+            **complexity_values(complexity),
         }, ['id'])
 
         assert res is not None and len(res) == 1 and len(res[0]) == 1, 'Failed to log query.'

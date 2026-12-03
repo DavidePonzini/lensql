@@ -2,6 +2,8 @@ from dav_tools import database
 import json
 from sqlerrors import SqlErrors
 
+from server.sql.complexity import COLUMN_SQL, VALUE_SQL, complexity_values, solution_complexity
+
 from .connection import db, SCHEMA
 from .users import User
 
@@ -306,12 +308,16 @@ class Exercise:
               ) -> 'Exercise':
         '''Create a new exercise. New exercises are visible by default.'''
 
+        from .activities import Activity
+
+        complexity = solution_complexity(solutions, Activity(activity_id).dbms) if solutions else None
         result = db.insert(SCHEMA, 'exercises', {
             'title': title,
             'activity_id': activity_id,
             'is_hidden': False,
             'request': request,
             'solutions': json.dumps(solutions),
+            **complexity_values(complexity),
             'created_by': user.username,
             'generation_difficulty': difficulty,
             'generation_error': error
@@ -332,23 +338,30 @@ class Exercise:
     def update(self, *, title: str, request: str, solutions: list[str] = []) -> None:
         '''Update an existing exercise'''
 
+        from .activities import Activity
+
+        complexity = solution_complexity(solutions, Activity(self.activity_id).dbms) if solutions else None
         query = database.sql.SQL('''
             UPDATE {schema}.exercises
             SET title = {title},
                 request = {request},
-                solutions = {solutions}
+                solutions = {solutions},
+                ({complexity_columns}) = ROW({complexity_values})
             WHERE id = {exercise_id}
         ''').format(
             schema=database.sql.Identifier(SCHEMA),
             title=database.sql.Placeholder('title'),
             request=database.sql.Placeholder('request'),
             solutions=database.sql.Placeholder('solutions'),
+            complexity_columns=COLUMN_SQL,
+            complexity_values=VALUE_SQL,
             exercise_id=database.sql.Placeholder('exercise_id'),
         )
         db.execute(query, {
             'title': title,
             'request': request,
             'solutions': json.dumps(solutions),
+            **complexity_values(complexity),
             'exercise_id': self.exercise_id
         })
 

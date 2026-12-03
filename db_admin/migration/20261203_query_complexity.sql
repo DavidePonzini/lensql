@@ -1,0 +1,51 @@
+BEGIN;
+
+ALTER TABLE lensql.queries
+    ADD COLUMN IF NOT EXISTS complexity_ctes INTEGER,
+    ADD COLUMN IF NOT EXISTS complexity_set_operations INTEGER,
+    ADD COLUMN IF NOT EXISTS complexity_subqueries INTEGER,
+    ADD COLUMN IF NOT EXISTS complexity_max_subquery_depth INTEGER,
+    ADD COLUMN IF NOT EXISTS complexity_functions INTEGER,
+    ADD COLUMN IF NOT EXISTS complexity_aggregation_functions INTEGER,
+    ADD COLUMN IF NOT EXISTS complexity_window_functions INTEGER,
+    ADD COLUMN IF NOT EXISTS complexity_operators INTEGER,
+    ADD COLUMN IF NOT EXISTS complexity_distinct_column_references INTEGER,
+    ADD COLUMN IF NOT EXISTS complexity_projections INTEGER,
+    ADD COLUMN IF NOT EXISTS complexity_projections_operations INTEGER,
+    ADD COLUMN IF NOT EXISTS complexity_table_references INTEGER,
+    ADD COLUMN IF NOT EXISTS complexity_distinct_table_references INTEGER,
+    ADD COLUMN IF NOT EXISTS complexity_join_predicates INTEGER,
+    ADD COLUMN IF NOT EXISTS complexity_where_predicates INTEGER,
+    ADD COLUMN IF NOT EXISTS complexity_where_operators INTEGER,
+    ADD COLUMN IF NOT EXISTS complexity_group_by_columns INTEGER,
+    ADD COLUMN IF NOT EXISTS complexity_having_predicates INTEGER,
+    ADD COLUMN IF NOT EXISTS complexity_order_by_columns INTEGER,
+    ADD COLUMN IF NOT EXISTS complexity_has_distinct BOOLEAN,
+    ADD COLUMN IF NOT EXISTS complexity_has_limit BOOLEAN,
+    ADD COLUMN IF NOT EXISTS complexity_has_offset BOOLEAN;
+
+ALTER TABLE lensql.exercises
+    ADD COLUMN IF NOT EXISTS complexity_ctes INTEGER,
+    ADD COLUMN IF NOT EXISTS complexity_set_operations INTEGER,
+    ADD COLUMN IF NOT EXISTS complexity_subqueries INTEGER,
+    ADD COLUMN IF NOT EXISTS complexity_max_subquery_depth INTEGER,
+    ADD COLUMN IF NOT EXISTS complexity_functions INTEGER,
+    ADD COLUMN IF NOT EXISTS complexity_aggregation_functions INTEGER,
+    ADD COLUMN IF NOT EXISTS complexity_window_functions INTEGER,
+    ADD COLUMN IF NOT EXISTS complexity_operators INTEGER,
+    ADD COLUMN IF NOT EXISTS complexity_distinct_column_references INTEGER,
+    ADD COLUMN IF NOT EXISTS complexity_projections INTEGER,
+    ADD COLUMN IF NOT EXISTS complexity_projections_operations INTEGER,
+    ADD COLUMN IF NOT EXISTS complexity_table_references INTEGER,
+    ADD COLUMN IF NOT EXISTS complexity_distinct_table_references INTEGER,
+    ADD COLUMN IF NOT EXISTS complexity_join_predicates INTEGER,
+    ADD COLUMN IF NOT EXISTS complexity_where_predicates INTEGER,
+    ADD COLUMN IF NOT EXISTS complexity_where_operators INTEGER,
+    ADD COLUMN IF NOT EXISTS complexity_group_by_columns INTEGER,
+    ADD COLUMN IF NOT EXISTS complexity_having_predicates INTEGER,
+    ADD COLUMN IF NOT EXISTS complexity_order_by_columns INTEGER,
+    ADD COLUMN IF NOT EXISTS complexity_has_distinct BOOLEAN,
+    ADD COLUMN IF NOT EXISTS complexity_has_limit BOOLEAN,
+    ADD COLUMN IF NOT EXISTS complexity_has_offset BOOLEAN;
+
+COMMIT;
