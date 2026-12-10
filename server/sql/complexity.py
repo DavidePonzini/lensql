@@ -17,6 +17,7 @@ METRICS = (
     'operators',
     'distinct_column_references',
     'projections',
+    'projection_stars',
     'projections_operations',
     'table_references',
     'distinct_table_references',
