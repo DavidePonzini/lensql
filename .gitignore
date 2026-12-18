@@ -12,3 +12,5 @@ docs/_build
 
 q.csv
 .codex
+
+dump_*.sql
