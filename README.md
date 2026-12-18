@@ -21,3 +21,9 @@ Use `PYTEST_ARGS="-q"` with either target to pass options to pytest.
 - [ ] Focus on common error patterns
 - [ ] Prevent over-reliance on fix button
 - [ ] Make users more aware of their learning process
+
+
+## Updating Postgres
+
+`scripts/migrate_user_postgres.sh <old version> <new version> --apply`
+

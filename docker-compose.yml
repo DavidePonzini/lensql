@@ -107,7 +107,7 @@ services:
     networks:
       - default
     volumes:
-      - db_admin_pgdata:/var/lib/postgresql
+      - db_admin_data:/var/lib/postgresql
 
   preload_db_users_postgres:
     image: postgres
@@ -125,8 +125,8 @@ services:
       
 
 volumes:
-  db_admin_pgdata:
-    name: ${COMPOSE_PROJECT_NAME}_db_admin_pgdata
+  db_admin_data:
+    name: ${COMPOSE_PROJECT_NAME}_db_admin_data
 
 networks:
   default:
