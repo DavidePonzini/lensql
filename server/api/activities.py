@@ -115,7 +115,7 @@ class ActivitiesAPI(MethodView):
         data = request.get_json()
         title = data['title']
         description = data['description']
-        activity_str = data['activity']
+        dataset = data['dataset']
         activity_search_path = data['search_path'] or 'public'   # Handle empty string
         dbms = Dialect(data['dbms'])
         try:
@@ -126,7 +126,7 @@ class ActivitiesAPI(MethodView):
         activity = db.admin.Activity.create(
             title=title,
             description=description,
-            activity_str=activity_str,
+            dataset=dataset,
             dbms=dbms,
             search_path=activity_search_path,
             activity_start_ts=activity_start_ts,
@@ -146,7 +146,7 @@ class ActivitiesAPI(MethodView):
         activity_id = data['activity_id']
         title = data['title']
         description = data['description']
-        activity_str = data['activity']
+        dataset = data['dataset']
         activity_search_path = data['search_path'] or 'public'   # Handle empty string
         dbms = Dialect(data['dbms'])
 
@@ -165,7 +165,7 @@ class ActivitiesAPI(MethodView):
         activity.update(
             title=title,
             description=description,
-            activity_str=activity_str,
+            dataset=dataset,
             search_path=activity_search_path,
             dbms=dbms,
             activity_start_ts=activity_start_ts,
@@ -194,7 +194,7 @@ def get_activity(activity_id):
     result = {
         'title': activity.name,
         'description': activity.description,
-        'activity_str': activity.activity_str,
+        'dataset': activity.dataset,
         'search_path': activity.search_path,
         'dbms': activity.dbms.value,
     }
@@ -330,10 +330,10 @@ def get_members(activity_id):
 
     return responses.response(True, members=members)
 
-@bp.route('/<activity_id>/str', methods=['GET'])
+@bp.route('/<activity_id>/dataset', methods=['GET'])
 @jwt_required()
-def get_activity_str(activity_id):
-    '''Get a activity by ID.'''
+def get_dataset(activity_id):
+    '''Get the dataset SQL for an activity.'''
 
     user = db.admin.User(get_jwt_identity())
     activity = db.admin.Activity(activity_id)
@@ -341,7 +341,7 @@ def get_activity_str(activity_id):
     if not activity.has_participant(user):
         return responses.response(False, message=_('You do not have access to this activity.'))
 
-    result = activity.activity_str
+    result = activity.dataset
 
     return responses.response(True, data=result)
 
@@ -489,19 +489,19 @@ def generate():
         title = '' if target_activity_id else data.get('title', '').strip()
         prefix = data.get('prefix', 'Exercise ')
         selections = data.get('errors')
-        dataset_str = data.get('dataset_str')
+        dataset = data.get('dataset')
         search_path = data.get('search_path', 'public')
-        if dataset_str is not None:
-            if not isinstance(dataset_str, str) or len(dataset_str.encode('utf-8')) > 2_000_000:
+        if dataset is not None:
+            if not isinstance(dataset, str) or len(dataset.encode('utf-8')) > 2_000_000:
                 raise ValueError()
-            dataset_str = dataset_str.strip() or None
-        if dataset_str:
+            dataset = dataset.strip() or None
+        if dataset:
             if not isinstance(search_path, str) or not search_path.strip() or len(search_path) > 255:
                 raise ValueError()
             search_path = search_path.strip()
         else:
             search_path = 'public'
-        if target_activity_id and dataset_str:
+        if target_activity_id and dataset:
             raise ValueError()
         if (not target_activity_id and not title) or len(title) > 255 or not isinstance(prefix, str) or len(prefix) > 240:
             raise ValueError()
@@ -553,7 +553,7 @@ def generate():
 
         try:
             activity_id = generate_activity(user, errors, title=title, prefix=prefix,
-                                            dataset_str=dataset_str, search_path=search_path,
+                                            dataset=dataset, search_path=search_path,
                                             language=language, on_progress=progress, **target_options,
                                             **({'student_username': student} if student else {}))
         except Exception:

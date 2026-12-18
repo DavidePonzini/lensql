@@ -96,7 +96,7 @@ if __name__ == '__main__':
     activity = Activity.create(
         title=dav_tools.argument_parser.args.activity_name or template_activity.name,
         description=template_activity.description,
-        activity_str=template_activity.activity_str,
+        dataset=template_activity.dataset,
         domain=template_activity.domain,
         search_path=template_activity.search_path,
         dbms=template_activity.dbms,

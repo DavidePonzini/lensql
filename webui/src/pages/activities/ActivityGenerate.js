@@ -98,7 +98,7 @@ export default function ActivityGenerate() {
                 ...(options.student_username ? { student_username: options.student_username, activity_ids: selected } : {}),
                 ...(targetActivityId ? { target_activity_id: targetActivityId } : {
                     title: title.trim() || defaultTitle,
-                    dataset_str: datasetMode === 'custom' ? datasetSql : null,
+                    dataset: datasetMode === 'custom' ? datasetSql : null,
                     ...(datasetMode === 'custom' ? { search_path: searchPath } : {}),
                 }),
                 errors: Object.entries(counts).filter(([, count]) => Number(count) > 0)
@@ -214,7 +214,7 @@ export default function ActivityGenerate() {
                                         }} />
                                         <label className="form-label" htmlFor="generation-dataset-sql">{t(`${key}.dataset_sql`)}</label>
                                         <textarea id="generation-dataset-sql" className="form-control font-monospace mb-2" rows={11} value={datasetSql}
-                                            placeholder={t('pages.activities.activity_mask.activity_str_placeholder')} onChange={event => setDatasetSql(event.target.value)} required />
+                                            placeholder={t('pages.activities.activity_mask.dataset_placeholder')} onChange={event => setDatasetSql(event.target.value)} required />
                                         <DatasetTips />
                                         <label className="form-label" htmlFor="generation-search-path">{t('pages.activities.activity_mask.search_path_label')}</label>
                                         <input id="generation-search-path" className="form-control" value={searchPath} maxLength={255} onChange={event => setSearchPath(event.target.value)} required />

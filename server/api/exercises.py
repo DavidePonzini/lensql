@@ -190,7 +190,7 @@ def init_activity():
     exercise = db.admin.Exercise(int(data['exercise_id']))
 
     activity = db.admin.Activity(exercise.activity_id)
-    activity_str = activity.activity_str
+    dataset = activity.dataset
 
     # Log the initialization of the activity for the exercise
     batch = db.admin.QueryBatch.log(user, exercise, ip_address=get_client_ip())
@@ -206,7 +206,7 @@ def init_activity():
 
     def generate_results() -> Iterable[str]:
         database = db.users.get_database(user.username, activity.dbms)
-        for query_result in database.execute_sql(activity_str, strip_comments=False):
+        for query_result in database.execute_sql(dataset, strip_comments=False):
             yield json.dumps({
                 'success': query_result.success,
                 'builtin': True,

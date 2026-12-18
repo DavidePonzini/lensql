@@ -21,7 +21,7 @@ function ActivityUpdate({ activityId, refresh, className }) {
 
     const [title, setTitle] = useState('');
     const [description, setDescription] = useState('');
-    const [activity, setActivity] = useState('');
+    const [dataset, setDataset] = useState('');
     const [searchPath, setSearchPath] = useState('');
     const [dbms, setDbms] = useState('postgres');
     const [activityStartTs, setActivityStartTs] = useState('');
@@ -32,7 +32,7 @@ function ActivityUpdate({ activityId, refresh, className }) {
             'activity_id': activityId,
             'title': title,
             'description': description,
-            'activity': activity,
+            'dataset': dataset,
             'search_path': searchPath,
             'dbms': dbms,
             'activity_start_ts': activityStartTs ? new Date(activityStartTs).toISOString() : '',
@@ -48,7 +48,7 @@ function ActivityUpdate({ activityId, refresh, className }) {
         const result = await apiRequest(`/api/activities/get/${activityId}`, 'GET');
         setTitle(result.data.title);
         setDescription(result.data.description);
-        setActivity(result.data.activity_str);
+        setDataset(result.data.dataset);
         setSearchPath(result.data.search_path);
         setDbms(result.data.dbms || 'postgres');
         setActivityStartTs(toLocalDateTimeInput(result.data.activity_start_ts));
@@ -79,8 +79,8 @@ function ActivityUpdate({ activityId, refresh, className }) {
                 setTitle={setTitle}
                 description={description}
                 setDescription={setDescription}
-                activity={activity}
-                setActivity={setActivity}
+                dataset={dataset}
+                setDataset={setDataset}
                 searchPath={searchPath}
                 setSearchPath={setSearchPath}
                 dbms={dbms}

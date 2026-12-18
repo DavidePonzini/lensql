@@ -5,7 +5,7 @@ import useAuth from "../../hooks/useAuth";
 import useGamificationData from '../../hooks/useGamificationData';
 
 import ButtonAction from "../../components/buttons/ButtonAction";
-import ButtonShowActivity from "../../components/buttons/ButtonShowActivity";
+import ButtonShowDataset from "../../components/buttons/ButtonShowDataset";
 import { useBadgeNotifications } from '../../components/notifications/BadgeNotifier';
 import BubbleStatsChange from '../../components/notifications/BubbleStatsChange';
 
@@ -47,10 +47,10 @@ function ButtonsExercise({ exerciseId, activityId, handleCreateActivity, sqlText
             />
 
             <div className="col">
-                <ButtonShowActivity
+                <ButtonShowDataset
                     variant="info"
                     className="me-1 mb-1"
-                    buttonText={t('pages.exercises.buttons.exercise.activity')}
+                    buttonText={t('pages.exercises.buttons.exercise.dataset')}
                     activityId={activityId}
                     disabled={isExecuting}
                     footerButtons={[

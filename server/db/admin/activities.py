@@ -25,7 +25,7 @@ class ExerciseJSON:
 class ActivityJSON:
     title: str
     description: str
-    activity_str: str
+    dataset: str
     search_path: str | None
     dbms: str | None
     domain: str | None
@@ -40,7 +40,7 @@ class Activity:
         *,
         name: str | None = None,
         description: str | None = None,
-        activity_str: str | None = None,
+        dataset: str | None = None,
         search_path: str | None = None,
         dbms: Dialect | None = None,
         activity_start_ts: datetime | None = None,
@@ -51,7 +51,7 @@ class Activity:
         # Lazy properties
         self._name = name
         self._description = description
-        self._activity_str = activity_str
+        self._dataset = dataset
         self._search_path = search_path
         self._dbms = dbms
         self._activity_start_ts = activity_start_ts
@@ -66,7 +66,7 @@ class Activity:
             SELECT
                 name,
                 description,
-                activity,
+                dataset,
                 search_path,
                 activity_start_ts,
                 activity_end_ts
@@ -86,7 +86,7 @@ class Activity:
 
         self._name = result[0][0]
         self._description = result[0][1]
-        self._activity_str = result[0][2] or ''
+        self._dataset = result[0][2] or ''
         self._search_path = result[0][3]
         self._activity_start_ts = result[0][4]
         self._activity_end_ts = result[0][5]
@@ -115,16 +115,16 @@ class Activity:
         return self._description
     
     @property
-    def activity_str(self) -> str:
-        '''Get the activity string'''
+    def dataset(self) -> str:
+        '''Get the dataset SQL'''
 
-        if self._activity_str is None:
+        if self._dataset is None:
             self._load_properties()
 
-            if self._activity_str is None:
-                raise ValueError(f'Failed to load activity string for activity with ID {self.activity_id}')
+            if self._dataset is None:
+                raise ValueError(f'Failed to load dataset SQL for activity with ID {self.activity_id}')
         
-        return self._activity_str
+        return self._dataset
     
     @property
     def dbms(self) -> Dialect:
@@ -252,7 +252,7 @@ class Activity:
     def create(
         title: str,
         description: str,
-        activity_str: str,
+        dataset: str,
         *,
         domain: str | None = None,
         activity_id: str | None = None,
@@ -268,7 +268,7 @@ class Activity:
                 'id': activity_id,
                 'name': title,
                 'description': description,
-                'activity': activity_str.strip() or None,
+                'dataset': dataset.strip() or None,
                 'domain': domain,
                 'search_path': search_path,
                 'dbms': dbms.value,
@@ -279,7 +279,7 @@ class Activity:
             result = db.insert(SCHEMA, 'activities', {
                 'name': title,
                 'description': description,
-                'activity': activity_str.strip() or None,
+                'dataset': dataset.strip() or None,
                 'domain': domain,
                 'search_path': search_path,
                 'dbms': dbms.value,
@@ -295,7 +295,7 @@ class Activity:
             activity_id,
             name=title,
             description=description,
-            activity_str=activity_str,
+            dataset=dataset,
             search_path=search_path,
             dbms=dbms,
             activity_start_ts=activity_start_ts,
@@ -310,7 +310,7 @@ class Activity:
             SELECT
                 name,
                 description,
-                activity,
+                dataset,
                 search_path,
                 dbms,
                 domain
@@ -359,7 +359,7 @@ class Activity:
         return ActivityJSON(
             title=activity_row[0],
             description=activity_row[1],
-            activity_str=activity_row[2] or '',
+            dataset=activity_row[2] or '',
             search_path=activity_row[3],
             dbms=Dialect(activity_row[4]),
             domain=activity_row[5],
@@ -385,7 +385,7 @@ class Activity:
         created_activity = Activity.create(
             title=activity.title,
             description=activity.description,
-            activity_str=activity.activity_str,
+            dataset=activity.dataset,
             domain=activity.domain,
             search_path=activity.search_path,
             dbms=Dialect(activity.dbms) or Dialect.POSTGRES,
@@ -419,7 +419,7 @@ class Activity:
             ActivityJSON(
                 title=parsed_payload['title'],
                 description=parsed_payload['description'],
-                activity_str=parsed_payload.get('activity_str', parsed_payload.get('dataset_str', '')),
+                dataset=parsed_payload.get('dataset', parsed_payload.get('activity_str', parsed_payload.get('dataset_str', ''))),
                 search_path=parsed_payload.get('search_path'),
                 dbms=parsed_payload.get('dbms'),
                 domain=parsed_payload.get('domain'),
@@ -444,7 +444,7 @@ class Activity:
 
         return json.dumps(asdict(self.dump()), indent=2, ensure_ascii=False)
 
-    def update(self, title: str, description: str, activity_str: str, search_path: str | None = None, dbms: Dialect | None = None, activity_start_ts: datetime | None = None, activity_end_ts: datetime | None = None) -> None:
+    def update(self, title: str, description: str, dataset: str, search_path: str | None = None, dbms: Dialect | None = None, activity_start_ts: datetime | None = None, activity_end_ts: datetime | None = None) -> None:
         '''Update an existing activity'''
 
         query = database.sql.SQL(
@@ -453,7 +453,7 @@ class Activity:
             SET
                 name = {title},
                 description = {description},
-                activity = {activity},
+                dataset = {dataset},
                 search_path = {search_path},
                 dbms = {dbms},
                 activity_start_ts = {activity_start_ts},
@@ -464,7 +464,7 @@ class Activity:
             title=database.sql.Placeholder('title'),
             description=database.sql.Placeholder('description'),
             activity_id=database.sql.Placeholder('activity_id'),
-            activity=database.sql.Placeholder('activity'),
+            dataset=database.sql.Placeholder('dataset'),
             search_path=database.sql.Placeholder('search_path'),
             dbms=database.sql.Placeholder('dbms'),
             activity_start_ts=database.sql.Placeholder('activity_start_ts'),
@@ -475,7 +475,7 @@ class Activity:
             'title': title,
             'description': description,
             'activity_id': self.activity_id,
-            'activity': activity_str.strip() or None,
+            'dataset': dataset.strip() or None,
             'search_path': search_path,
             'dbms': dbms.value if dbms else None,
             'activity_start_ts': activity_start_ts,

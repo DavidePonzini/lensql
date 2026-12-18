@@ -16,7 +16,7 @@ from sqlglot import exp
 
 def _target_query(lock=False):
     query = database.sql.SQL("""
-        SELECT COALESCE(a.activity, ''), a.search_path, COALESCE(a.dbms, 'postgres')
+        SELECT COALESCE(a.dataset, ''), a.search_path, COALESCE(a.dbms, 'postgres')
         FROM {schema}.activities a
         JOIN {schema}.activity_members m ON m.activity_id = a.id
         WHERE a.id = %(activity_id)s AND m.username = %(username)s
@@ -30,7 +30,7 @@ def get_generation_target(user, activity_id):
     return rows[0] if rows else None
 
 
-def generate_activity(user, errors, *, title, prefix, language='en', dataset_str=None, search_path='public', on_progress=None, student_username=None, target_activity_id=None, target=None):
+def generate_activity(user, errors, *, title, prefix, language='en', dataset=None, search_path='public', on_progress=None, student_username=None, target_activity_id=None, target=None):
     on_progress = on_progress or (lambda event: None)
     completed = failed = 0
     progress_lock = Lock()
@@ -43,8 +43,8 @@ def generate_activity(user, errors, *, title, prefix, language='en', dataset_str
             on_progress(dict(stage='exercises', completed=completed, failed=failed, total=len(errors)))
 
     if target_activity_id is not None:
-        dataset_str, search_path, _ = target
-    prepared_dataset = generation_dataset_sql(dataset_str) if dataset_str else None
+        dataset, search_path, _ = target
+    prepared_dataset = generation_dataset_sql(dataset) if dataset else None
     if target_activity_id is not None and not prepared_dataset:
         raise ValueError('The activity has no dataset tables for generation.')
 
@@ -91,17 +91,17 @@ def generate_activity(user, errors, *, title, prefix, language='en', dataset_str
             execute('SELECT title FROM {schema}.exercises WHERE activity_id = %(activity_id)s', values)
             existing_titles = {row[0] for row in connection.fetch_all()}
         else:
-            schema_name = search_path if dataset_str else 'p_' + uuid4().hex[:16]
-            if dataset_str:
+            schema_name = search_path if dataset else 'p_' + uuid4().hex[:16]
+            if dataset:
                 # Apply the path before and after any SET statements in the script.
                 path = exp.Literal.string(search_path).sql(dialect='postgres')
                 set_path = f"SELECT set_config('search_path', {path}, false);"
-                activity_sql = f'{set_path}\n{dataset_str}\n;\n{set_path}'
+                dataset_sql = f'{set_path}\n{dataset}\n;\n{set_path}'
             else:
-                activity_sql = assignment.dataset.to_sql(schema_name)
-            execute('''INSERT INTO {schema}.activities (name, description, activity, search_path, dbms)
-                VALUES (%(title)s, '', %(activity)s, %(search_path)s, 'postgres') RETURNING id''',
-                {'title': title, 'activity': activity_sql, 'search_path': schema_name})
+                dataset_sql = assignment.dataset.to_sql(schema_name)
+            execute('''INSERT INTO {schema}.activities (name, description, dataset, search_path, dbms)
+                VALUES (%(title)s, '', %(dataset)s, %(search_path)s, 'postgres') RETURNING id''',
+                {'title': title, 'dataset': dataset_sql, 'search_path': schema_name})
             activity_id = connection.fetch_one()[0]
             execute('''INSERT INTO {schema}.activity_members (username, activity_id, is_owner)
                 VALUES (%(username)s, %(activity_id)s, TRUE)''',

@@ -68,12 +68,12 @@ def test_custom_dataset_is_used_and_preserved(mocker):
     mocker.patch('server.generation.db.connect', return_value=connection)
     sql = 'CREATE SCHEMA school; CREATE TABLE school.item (id int); INSERT INTO school.item VALUES (1);'
     generate_activity(SimpleNamespace(username='alice'), [(1, 1)], title='Practice', prefix='Task ',
-                      dataset_str=sql, search_path='school')
+                      dataset=sql, search_path='school')
     assert 'CREATE TABLE item' in generator.call_args.kwargs['dataset_str']
     assert 'school.item' not in generator.call_args.kwargs['dataset_str']
     saved = connection.execute.call_args_list[0].args[1]
-    assert sql in saved['activity']
-    assert saved['activity'].endswith("SELECT set_config('search_path', 'school', false);")
+    assert sql in saved['dataset']
+    assert saved['dataset'].endswith("SELECT set_config('search_path', 'school', false);")
     assert saved['search_path'] == 'school'
     assignment.dataset.to_sql.assert_not_called()
 

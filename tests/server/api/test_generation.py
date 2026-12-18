@@ -133,16 +133,16 @@ def test_invalid_difficulty_does_not_spend_credits(authenticated_client, user, d
 
 def test_custom_dataset_is_forwarded(authenticated_client, mocker, user):
     generate = mocker.patch('server.generation.generate_activity', return_value='CUSTOM')
-    data = {**valid_request(), 'dataset_str': 'CREATE TABLE item (id integer); INSERT INTO item VALUES (1);',
+    data = {**valid_request(), 'dataset': 'CREATE TABLE item (id integer); INSERT INTO item VALUES (1);',
             'search_path': 'public'}
     assert authenticated_client.post('/activities/generate', json=data).get_json()['success'] is True
-    assert generate.call_args.kwargs['dataset_str'] == data['dataset_str']
+    assert generate.call_args.kwargs['dataset'] == data['dataset']
     assert generate.call_args.kwargs['search_path'] == 'public'
 
 
 @pytest.mark.parametrize('dataset', [123, 'x' * 2_000_001])
 def test_invalid_dataset_does_not_spend_credits(authenticated_client, user, dataset):
-    data = {**valid_request(), 'dataset_str': dataset}
+    data = {**valid_request(), 'dataset': dataset}
     assert authenticated_client.post('/activities/generate', json=data).get_json()['success'] is False
     user.reserve_generation_credits.assert_not_called()
 
@@ -161,9 +161,9 @@ def test_generation_options_identify_errors_for_shared_profile_translations(auth
 def test_qualified_dataset_is_accepted(authenticated_client, mocker, user):
     generate = mocker.patch('server.generation.generate_activity', return_value='QUALIFIED')
     sql = 'CREATE SCHEMA school; CREATE TABLE school.item (id int); INSERT INTO school.item VALUES (1);'
-    data = {**valid_request(), 'dataset_str': sql, 'search_path': 'school'}
+    data = {**valid_request(), 'dataset': sql, 'search_path': 'school'}
     assert authenticated_client.post('/activities/generate', json=data).get_json()['success'] is True
-    assert generate.call_args.kwargs['dataset_str'] == sql
+    assert generate.call_args.kwargs['dataset'] == sql
 
 
 @pytest.mark.parametrize('sql', ['SELECT 1;', 'not valid SQL !',
@@ -172,10 +172,10 @@ def test_dataset_sql_is_forwarded_without_prevalidation(authenticated_client, mo
     parser = mocker.patch('sqlexercise.assignments.Dataset.from_sql', side_effect=AssertionError('No prevalidation'))
     generator = mocker.patch('server.generation.generate_activity', return_value='CUSTOM')
     response = authenticated_client.post('/activities/generate', json={
-        **valid_request(), 'dataset_str': sql,
+        **valid_request(), 'dataset': sql,
     }).get_json()
     assert response['success'] is True
-    assert generator.call_args.kwargs['dataset_str'] == sql
+    assert generator.call_args.kwargs['dataset'] == sql
     parser.assert_not_called()
 
 
@@ -189,7 +189,7 @@ def test_automatic_dataset_does_not_require_schema(authenticated_client, mocker,
 
 @pytest.mark.parametrize('search_path', [None, '', '  ', 123])
 def test_provided_dataset_requires_schema(authenticated_client, user, search_path):
-    data = {**valid_request(), 'dataset_str': 'CREATE TABLE item (id int);', 'search_path': search_path}
+    data = {**valid_request(), 'dataset': 'CREATE TABLE item (id int);', 'search_path': search_path}
     assert authenticated_client.post('/activities/generate', json=data).get_json()['success'] is False
     user.reserve_generation_credits.assert_not_called()
 
@@ -355,10 +355,10 @@ def test_miedema_dataset_is_forwarded_without_prevalidation(authenticated_client
     generator = mocker.patch('server.generation.generate_activity', return_value='MIEDEMA')
     sql = (Path(__file__).parents[2] / 'fixtures' / 'miedema.sql').read_text()
     response = authenticated_client.post('/activities/generate', json={
-        **valid_request(), 'dataset_str': sql, 'search_path': 'miedema',
+        **valid_request(), 'dataset': sql, 'search_path': 'miedema',
     }).get_json()
     assert response['success'] is True
-    assert generator.call_args.kwargs['dataset_str'] == sql.strip()
+    assert generator.call_args.kwargs['dataset'] == sql.strip()
     assert generator.call_args.kwargs['search_path'] == 'miedema'
     parser.assert_not_called()
 

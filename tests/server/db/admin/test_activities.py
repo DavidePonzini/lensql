@@ -1,6 +1,7 @@
 import json
 from datetime import datetime
 
+import pytest
 from server.db.admin.activities import Activity
 from sqlscope import Dialect
 
@@ -50,7 +51,7 @@ def test_dump_json_serializes_activity_and_exercises(mocker):
     assert dumped == {
         'title': 'Activity title',
         'description': 'Activity description',
-        'activity_str': 'SELECT 1;',
+        'dataset': 'SELECT 1;',
         'search_path': 'public',
         'dbms': Dialect.POSTGRES.value,
         'domain': 'analytics',
@@ -66,7 +67,8 @@ def test_dump_json_serializes_activity_and_exercises(mocker):
     }
 
 
-def test_load_json_creates_activity_and_exercises(mocker):
+@pytest.mark.parametrize('dataset_key', ['dataset', 'activity_str', 'dataset_str'])
+def test_load_json_creates_activity_and_exercises(mocker, dataset_key):
     created_activity = mocker.Mock()
     created_activity.activity_id = 'new-ds'
 
@@ -81,7 +83,7 @@ def test_load_json_creates_activity_and_exercises(mocker):
     activity = Activity.load_json(json.dumps({
         'title': 'Imported activity',
         'description': 'Imported description',
-        'activity_str': 'SELECT 1;',
+        dataset_key: 'SELECT 1;',
         'search_path': 'public',
         'dbms': Dialect.POSTGRES.value,
         'domain': 'analytics',
@@ -100,7 +102,7 @@ def test_load_json_creates_activity_and_exercises(mocker):
     create_activity.assert_called_once_with(
         title='Imported activity',
         description='Imported description',
-        activity_str='SELECT 1;',
+        dataset='SELECT 1;',
         domain='analytics',
         search_path='public',
         dbms=Dialect.POSTGRES.value,
@@ -167,7 +169,7 @@ def test_update_persists_optional_activity_window(mocker):
     Activity('ds1').update(
         title='Activity',
         description='',
-        activity_str='',
+        dataset='',
         search_path='public',
         dbms=Dialect.POSTGRES,
         activity_start_ts=start,
@@ -178,7 +180,7 @@ def test_update_persists_optional_activity_window(mocker):
         'title': 'Activity',
         'description': '',
         'activity_id': 'ds1',
-        'activity': None,
+        'dataset': None,
         'search_path': 'public',
         'dbms': Dialect.POSTGRES.value,
         'activity_start_ts': start,

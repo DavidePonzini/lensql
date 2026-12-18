@@ -7,8 +7,8 @@ function ActivityMask({
     setTitle,
     description,
     setDescription,
-    activity,
-    setActivity,
+    dataset,
+    setDataset,
     searchPath,
     setSearchPath,
     dbms,
@@ -45,13 +45,13 @@ function ActivityMask({
                 />
             </div>
             <div className="mb-3">
-                <label className="form-label">{t('pages.activities.activity_mask.activity_label')}</label>
+                <label className="form-label">{t('pages.activities.activity_mask.dataset_label')}</label>
                 <textarea
                     className="form-control monospace"
                     rows="11"
-                    defaultValue={activity}
-                    onInput={(e) => setActivity(e.target.value)}
-                    placeholder={t('pages.activities.activity_mask.activity_str_placeholder')}
+                    defaultValue={dataset}
+                    onInput={(e) => setDataset(e.target.value)}
+                    placeholder={t('pages.activities.activity_mask.dataset_placeholder')}
                 />
                 <DatasetTips />
             </div>

@@ -16,7 +16,7 @@ def generate_assignment(
     title: str | None = None,
     description: str | None = None,
     activity_id: str | None = None,
-    input_activity_str: str | None = None,
+    input_dataset: str | None = None,
     input_exercise_count: int = 0,
     domain: str | None = None,
     dialect: Dialect = Dialect.POSTGRES,
@@ -35,7 +35,7 @@ def generate_assignment(
         db_password='password',
         sql_dialect=dialect,
         language=language,
-        dataset_str=input_activity_str,
+        dataset_str=input_dataset,
         domain=domain,
         shuffle_exercises=True,
         max_dataset_attempts=10,
@@ -64,16 +64,16 @@ def generate_assignment(
 
         # format: 'p_250113'
         schema_name = datetime.now().strftime('p_%y%m%d')
-        if input_activity_str is not None:
-            activity_str = input_activity_str
+        if input_dataset is not None:
+            dataset = input_dataset
         else:
-            activity_str = assignment.dataset.to_sql(schema_name)
+            dataset = assignment.dataset.to_sql(schema_name)
     
         # Save activity to the database
         activity = Activity.create(
             title=title,
             description=description,
-            activity_str=activity_str,
+            dataset=dataset,
             domain=domain,
             search_path=schema_name,
             dbms=dialect,
@@ -132,13 +132,13 @@ if __name__ == '__main__':
 
     # If --input activity is provided, use it as a template
     if input_activity_id is None:
-        input_activity_str = None
+        input_dataset = None
         input_exercise_count = 0
         title = None
         description = None
     else:
         input_activity = Activity(input_activity_id)
-        input_activity_str = input_activity.activity_str
+        input_dataset = input_activity.dataset
         title = input_activity.name
         description = input_activity.description
 
@@ -155,7 +155,7 @@ if __name__ == '__main__':
         title=title,
         description=description,
         activity_id=output_activity_id,
-        input_activity_str=input_activity_str,
+        input_dataset=input_dataset,
         input_exercise_count=input_exercise_count,
         domain=domain,
         dialect=sql_dialect,

@@ -11,7 +11,7 @@ function ActivityAdd({ refresh, className }) {
     const { t } = useTranslation();
     const [title, setTitle] = useState('');
     const [description, setDescription] = useState('');
-    const [activity, setActivity] = useState('');
+    const [dataset, setDataset] = useState('');
     const [searchPath, setSearchPath] = useState('');
     const [dbms, setDbms] = useState('postgres');
     const [activityStartTs, setActivityStartTs] = useState('');
@@ -21,7 +21,7 @@ function ActivityAdd({ refresh, className }) {
         await apiRequest('/api/activities', 'POST', {
             'title': title,
             'description': description,
-            'activity': activity,
+            'dataset': dataset,
             'search_path': searchPath,
             'dbms': dbms,
             'activity_start_ts': activityStartTs ? new Date(activityStartTs).toISOString() : '',
@@ -56,8 +56,8 @@ function ActivityAdd({ refresh, className }) {
                 setTitle={setTitle}
                 description={description}
                 setDescription={setDescription}
-                activity={activity}
-                setActivity={setActivity}
+                dataset={dataset}
+                setDataset={setDataset}
                 searchPath={searchPath}
                 setSearchPath={setSearchPath}
                 dbms={dbms}

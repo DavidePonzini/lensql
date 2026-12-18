@@ -85,7 +85,7 @@ if __name__ == '__main__':
         messages.info(f'Creating activity {ds["name"]}...')
 
         with open(f'server/setup/activities/{ds["file"]}') as f:
-            activity_str = f.read()
+            dataset = f.read()
 
         activity = db.admin.Activity(ds['id'])
         if activity.exists():
@@ -95,7 +95,7 @@ if __name__ == '__main__':
             activity = db.admin.Activity.create(
                 title=ds['name'],
                 description=ds['description'],
-                activity_str=activity_str,
+                dataset=dataset,
                 activity_id=ds['id'],
                 search_path=ds['search_path'],
                 dbms=ds['dbms'],

@@ -7,7 +7,7 @@ import useUserInfo from '../../hooks/useUserInfo';
 
 import ItemAssignmentList from '../../components/ItemAssignmentList';
 import ButtonModal from '../../components/buttons/ButtonModal';
-import ButtonShowActivity from '../../components/buttons/ButtonShowActivity';
+import ButtonShowDataset from '../../components/buttons/ButtonShowDataset';
 import LearningStatsAll from '../../components/learningStats/LearningStatsAll';
 
 import ActivityUpdate from './ActivityUpdate';
@@ -146,7 +146,7 @@ function ActivityCard({
                     {t('pages.activities.activity_card.open')}
                 </NavLink>
 
-                <ButtonShowActivity
+                <ButtonShowDataset
                     className="btn btn-secondary me-2"
                     activityId={activityId}
                     title={title}

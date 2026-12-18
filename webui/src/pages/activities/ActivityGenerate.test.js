@@ -54,7 +54,7 @@ test('requests easy and hard exercises for the same error and totals all credits
     mockApiRequest.mockResolvedValueOnce(generationStream([{ success: false, message: 'Test stops before generation' }]));
     fireEvent.click(screen.getByRole('button', { name: 'Generate' }));
     await waitFor(() => expect(mockApiRequest).toHaveBeenCalledWith('/api/activities/generate', 'POST', expect.objectContaining({
-        title: 'Practice', dataset_str: null, language: 'en',
+        title: 'Practice', dataset: null, language: 'en',
         errors: [{ error_id: 2, difficulty: 1, count: 1 }, { error_id: 2, difficulty: 3, count: 3 }],
     }), { stream: true }));
 });
@@ -95,7 +95,7 @@ test('sends supplied dataset SQL and search path', async () => {
     mockApiRequest.mockResolvedValueOnce(generationStream([{ success: false, message: 'Test stops before generation' }]));
     fireEvent.click(screen.getByRole('button', { name: 'Generate' }));
     await waitFor(() => expect(mockApiRequest).toHaveBeenCalledWith('/api/activities/generate', 'POST', expect.objectContaining({
-        dataset_str: sql, search_path: 'school',
+        dataset: sql, search_path: 'school',
     }), { stream: true }));
 });
 
@@ -113,7 +113,7 @@ test('loads uploaded SQL into the editable dataset field', async () => {
 test('custom dataset uses the same tips and placeholder as activity creation', async () => {
     await openGenerator();
     fireEvent.click(screen.getByLabelText('Use my own dataset'));
-    expect(screen.getByLabelText('Dataset SQL').placeholder).toBe(i18n.t('pages.activities.activity_mask.activity_str_placeholder'));
+    expect(screen.getByLabelText('Dataset SQL').placeholder).toBe(i18n.t('pages.activities.activity_mask.dataset_placeholder'));
     expect(screen.getByText(i18n.t('pages.activities.activity_mask.tips_title'))).toBeTruthy();
     expect(screen.queryByText(/Exercises will be shuffled/)).toBeNull();
     expect(screen.queryByText(/Include CREATE SCHEMA if needed/)).toBeNull();

@@ -44,7 +44,6 @@ def get_query_stats():
     user = db.admin.User(get_jwt_identity())
 
     activity_id = request.args.get('activity_id', None, type=str) or None # required to handle empty string
-    # if we have a activity ID, load the activity string
     exercise_id = request.args.get('exercise_id', None, type=int)
     is_teacher = request.args.get('is_teacher', '0') == '1'
 
