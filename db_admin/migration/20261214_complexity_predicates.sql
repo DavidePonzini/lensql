@@ -1,0 +1,51 @@
+BEGIN;
+
+ALTER TABLE lensql.queries
+    ADD COLUMN IF NOT EXISTS complexity_join_and_or INTEGER,
+    ADD COLUMN IF NOT EXISTS complexity_joins_arithmetic_operations INTEGER,
+    ADD COLUMN IF NOT EXISTS complexity_joins_equalities INTEGER,
+    ADD COLUMN IF NOT EXISTS complexity_joins_inequalities INTEGER,
+    ADD COLUMN IF NOT EXISTS complexity_joins_natural INTEGER,
+    ADD COLUMN IF NOT EXISTS complexity_joins_inner INTEGER,
+    ADD COLUMN IF NOT EXISTS complexity_joins_outer INTEGER,
+    ADD COLUMN IF NOT EXISTS complexity_joins_self INTEGER,
+    ADD COLUMN IF NOT EXISTS complexity_joins_cross INTEGER,
+    ADD COLUMN IF NOT EXISTS complexity_from_subqueries INTEGER,
+    ADD COLUMN IF NOT EXISTS complexity_where_and_or INTEGER,
+    ADD COLUMN IF NOT EXISTS complexity_where_arithmetic_operations INTEGER,
+    ADD COLUMN IF NOT EXISTS complexity_where_equalities INTEGER,
+    ADD COLUMN IF NOT EXISTS complexity_where_inequalities INTEGER,
+    ADD COLUMN IF NOT EXISTS complexity_having_and_or INTEGER,
+    ADD COLUMN IF NOT EXISTS complexity_having_equalities INTEGER,
+    ADD COLUMN IF NOT EXISTS complexity_having_inequalities INTEGER,
+    DROP COLUMN IF EXISTS complexity_operators,
+    DROP COLUMN IF EXISTS complexity_join_predicates,
+    DROP COLUMN IF EXISTS complexity_where_predicates,
+    DROP COLUMN IF EXISTS complexity_where_operators,
+    DROP COLUMN IF EXISTS complexity_having_predicates;
+
+ALTER TABLE lensql.exercises
+    ADD COLUMN IF NOT EXISTS complexity_join_and_or INTEGER,
+    ADD COLUMN IF NOT EXISTS complexity_joins_arithmetic_operations INTEGER,
+    ADD COLUMN IF NOT EXISTS complexity_joins_equalities INTEGER,
+    ADD COLUMN IF NOT EXISTS complexity_joins_inequalities INTEGER,
+    ADD COLUMN IF NOT EXISTS complexity_joins_natural INTEGER,
+    ADD COLUMN IF NOT EXISTS complexity_joins_inner INTEGER,
+    ADD COLUMN IF NOT EXISTS complexity_joins_outer INTEGER,
+    ADD COLUMN IF NOT EXISTS complexity_joins_self INTEGER,
+    ADD COLUMN IF NOT EXISTS complexity_joins_cross INTEGER,
+    ADD COLUMN IF NOT EXISTS complexity_from_subqueries INTEGER,
+    ADD COLUMN IF NOT EXISTS complexity_where_and_or INTEGER,
+    ADD COLUMN IF NOT EXISTS complexity_where_arithmetic_operations INTEGER,
+    ADD COLUMN IF NOT EXISTS complexity_where_equalities INTEGER,
+    ADD COLUMN IF NOT EXISTS complexity_where_inequalities INTEGER,
+    ADD COLUMN IF NOT EXISTS complexity_having_and_or INTEGER,
+    ADD COLUMN IF NOT EXISTS complexity_having_equalities INTEGER,
+    ADD COLUMN IF NOT EXISTS complexity_having_inequalities INTEGER,
+    DROP COLUMN IF EXISTS complexity_operators,
+    DROP COLUMN IF EXISTS complexity_join_predicates,
+    DROP COLUMN IF EXISTS complexity_where_predicates,
+    DROP COLUMN IF EXISTS complexity_where_operators,
+    DROP COLUMN IF EXISTS complexity_having_predicates;
+
+COMMIT;
