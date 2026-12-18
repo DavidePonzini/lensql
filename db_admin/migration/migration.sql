@@ -62,7 +62,7 @@ INSERT INTO lensql.activities(
     id,
     name,
     description,
-    activity,
+    dataset,
     domain,
     search_path,
     dbms,
